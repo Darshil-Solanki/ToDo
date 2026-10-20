@@ -1,0 +1,93 @@
+# Runs the same checks as CI. Install once with: pre-commit install
+# The hooks use the tools from the active virtualenv, so activate .venv first.
+# Install both stages: pre-commit install --install-hooks -t pre-commit -t pre-push
+default_stages: [pre-commit]
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-format
+        name: ruff format
+        entry: ruff format
+        language: system
+        types: [python]
+
+      - id: ruff-check
+        name: ruff check
+        entry: ruff check --fix
+        language: system
+        types: [python]
+
+      - id: mypy
+        name: mypy
+        entry: mypy api todo
+        language: system
+        types: [python]
+        pass_filenames: false
+        require_serial: true
+
+      - id: django-migrations
+        name: migrations are up to date
+        entry: python manage.py makemigrations --check --dry-run
+        language: system
+        types: [python]
+        pass_filenames: false
+
+      - id: openapi-schema
+        name: openapi schema is valid
+        entry: python manage.py spectacular --validate --fail-on-warn --file /dev/null
+        language: system
+        types: [python]
+        pass_filenames: false
+
+      - id: pytest
+        name: pytest (with coverage threshold)
+        entry: pytest --cov
+        language: system
+        types: [python]
+        pass_filenames: false
+
+      # The React app in web/. Needs npm on PATH, as the Python hooks need the venv on PATH.
+      - id: web-typecheck
+        name: web typecheck
+        entry: npm --prefix web run typecheck
+        language: system
+        files: ^web/
+        pass_filenames: false
+
+      - id: web-lint
+        name: web lint
+        entry: npm --prefix web run lint
+        language: system
+        files: ^web/
+        pass_filenames: false
+
+      - id: web-format
+        name: web prettier
+        entry: bash -c 'cd web && npx prettier --check .'
+        language: system
+        files: ^web/
+        pass_filenames: false
+
+      - id: web-unit-tests
+        name: web unit tests (with coverage threshold)
+        entry: npm --prefix web run test:coverage
+        language: system
+        files: ^web/
+        pass_filenames: false
+
+      # Slower checks run on push, not on every commit. Needs: npx playwright install chromium
+      - id: web-build
+        name: web build
+        entry: npm --prefix web run build
+        language: system
+        files: ^web/
+        pass_filenames: false
+        stages: [pre-push]
+
+      - id: web-e2e
+        name: web end-to-end tests
+        entry: npm --prefix web run test:e2e
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]

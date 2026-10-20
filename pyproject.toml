@@ -1,0 +1,83 @@
+[project]
+name = "todo-api"
+version = "1.0.0"
+description = "Todo app with JWT auth, per-user data and a REST API built on Django REST Framework."
+requires-python = ">=3.14"
+dependencies = [
+    "Django>=6.1,<6.2",
+    "djangorestframework>=3.18,<3.19",
+    "djangorestframework-simplejwt>=5.5,<5.6",
+    "django-filter>=26.2,<27",
+    "django-environ>=0.14,<0.15",
+    "drf-spectacular>=0.30,<0.31",
+    "psycopg[binary]>=3.3,<4",
+    "redis>=8,<9",
+    "gunicorn>=26,<27",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17,<0.18",
+    "mypy>=2.4,<3",
+    "django-stubs>=6.1,<6.2",
+    "djangorestframework-stubs>=3.18,<3.19",
+    "pre-commit>=4",
+    "pip-tools>=7.6",
+    "pytest>=9",
+    "pytest-django>=4.14",
+    "pytest-cov>=7",
+    "factory-boy>=3.3",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py314"
+extend-exclude = ["*/migrations/*"]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes
+    "I",    # import order
+    "B",    # bugbear
+    "UP",   # pyupgrade
+    "DJ",   # flake8-django
+    "DTZ",  # naive datetimes
+]
+
+[tool.ruff.lint.per-file-ignores]
+"*/settings/*.py" = ["F403", "F405"]
+
+[tool.ruff.format]
+quote-style = "single"
+
+[tool.mypy]
+python_version = "3.14"
+plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
+ignore_missing_imports = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+exclude = ["migrations/"]
+
+[tool.django-stubs]
+django_settings_module = "todo.settings.dev"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "todo.settings.test"
+python_files = ["tests.py", "test_*.py"]
+addopts = "--reuse-db"
+testpaths = ["api"]
+filterwarnings = [
+    # Django 6.1 renames EMAIL_BACKEND to MAILERS. Migrate when the project moves to MAILERS.
+    "ignore:The EMAIL_BACKEND setting is deprecated:django.utils.deprecation.RemovedInDjango2028Warning",
+]
+
+[tool.coverage.run]
+source = ["api", "todo"]
+omit = ["*/migrations/*", "*/settings/*", "*/wsgi.py", "*/asgi.py", "manage.py"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+fail_under = 90

@@ -1,16 +1,33 @@
-from django.urls import path
+from django.urls import include, path
+from rest_framework.routers import DefaultRouter
+
 from .views import (
-    api_overview,
-    task_list, task_detail, task_create, task_update, task_delete
+    LoginView,
+    LogoutView,
+    MeView,
+    PasswordResetConfirmView,
+    PasswordResetRequestView,
+    ProjectViewSet,
+    RefreshView,
+    RegisterView,
+    TaskViewSet,
 )
 
-urlpatterns = [
-    path('', api_overview, name='api-overview'),
+router = DefaultRouter()
+router.register('tasks', TaskViewSet, basename='task')
+router.register('projects', ProjectViewSet, basename='project')
 
-    path('task-list/', task_list, name='task-list'),
-    path('task-detail/<int:pk>', task_detail, name='task-detail'),
-    path('task-create/', task_create, name='task-create'),
- 
-    path('task-update/<int:pk>', task_update, name='task-update'),
-    path('task-delete/<int:pk>', task_delete, name='task-delete'),
+auth_patterns = [
+    path('register/', RegisterView.as_view(), name='auth-register'),
+    path('login/', LoginView.as_view(), name='auth-login'),
+    path('logout/', LogoutView.as_view(), name='auth-logout'),
+    path('refresh/', RefreshView.as_view(), name='auth-refresh'),
+    path('me/', MeView.as_view(), name='auth-me'),
+    path('password-reset/', PasswordResetRequestView.as_view(), name='auth-password-reset'),
+    path('password-reset/confirm/', PasswordResetConfirmView.as_view(), name='auth-password-reset-confirm'),
+]
+
+urlpatterns = [
+    path('v1/auth/', include(auth_patterns)),
+    path('v1/', include(router.urls)),
 ]
