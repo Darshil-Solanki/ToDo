@@ -33,7 +33,7 @@ jobs:
           --health-cmd "pg_isready -U todo -d todo"
           --health-interval 5s --health-timeout 5s --health-retries 10
     env:
-      DATABASE_URL: ${{ env.POSTGRES_URL }}
+      DATABASE_URL: postgres://todo:todo@localhost:5432/todo
       DJANGO_SECRET_KEY: ci-only-0f3c9a7e1b5d8f2a4c6e9b0d3f7a1c5e8b2d6f9a3c7e0b4d8f1a5c9e2b6d0f4a8c3e7b1d5f9a2c6e0b4d8f3a7c1e5b9d2f6a0c4e8b3d7f1a5c9e2b6d0f4a8
       DJANGO_ALLOWED_HOSTS: localhost
       FRONTEND_URL: https://todo.example.com
@@ -107,7 +107,7 @@ jobs:
     env:
       CI: true
       E2E_PYTHON: python
-      E2E_DATABASE_URL: ${{ env.POSTGRES_URL }}
+      E2E_DATABASE_URL: postgres://todo:todo@localhost:5432/todo
       DJANGO_SECRET_KEY: ci-only-0f3c9a7e1b5d8f2a4c6e9b0d3f7a1c5e8b2d6f9a3c7e0b4d8f1a5c9e2b6d0f4a8c3e7b1d5f9a2c6e0b4d8f3a7c1e5b9d2f6a0c4e8b3d7f1a5c9e2b6d0f4a8
       FRONTEND_URL: http://localhost:5173
     steps:
